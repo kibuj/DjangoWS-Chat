@@ -1,0 +1,47 @@
+
+<!--ChatGPT-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Chat</title>
+</head>
+<body>
+    <h2>Простий чат</h2>
+    <div id="chat-box" style="border:1px solid #000; height:200px; overflow-y:scroll;"></div>
+    <input id="message-input" type="text" placeholder="Введіть повідомлення...">
+    <button onclick="sendMessage()">Надіслати</button>
+
+    <script>
+        const chatBox = document.getElementById("chat-box");
+        const input = document.getElementById("message-input");
+
+        const socket = new WebSocket("ws://" + window.location.host + "/ws/chat/");
+
+        socket.onopen = function() {
+            console.log("✅ WebSocket підключено");
+        };
+
+        socket.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            const p = document.createElement("p");
+            p.textContent = data.message;
+            chatBox.appendChild(p);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        };
+
+        socket.onerror = function(error) {
+            console.error("❌ WebSocket помилка:", error);
+        };
+
+        function sendMessage() {
+            const message = input.value;
+            if (message.trim() !== "") {
+                socket.send(JSON.stringify({ "message": message }));
+                input.value = "";
+            }
+        }
+    </script>
+</body>
+</html>
